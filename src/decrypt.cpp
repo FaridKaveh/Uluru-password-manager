@@ -44,15 +44,15 @@ ret:
   return ret;
 }
 
-int decrypt_file(const std::string &encrypted_file,
-                 const std::string &decrypted_file, const std::string &passwd) {
+std::string decrypt_file(const std::string &encrypted_file,
+                         const std::string &passwd) {
 
   /* This function needs to read the header and salt from encrypted_file (with
    the help of get_key_and_header) and construct the key from these (again,
    through get_key_and_header). It must use the header and key returned by
-   get_key_and_header to decrypt encrypted_file and write the plaintext into
-   decrypted_file. */
-  int ret = -1;
+   get_key_and_header to decrypt encrypted_file and return the plaintext as a
+   string */
+  std::string decrypted_string;
 
   unsigned char key[crypto_secretstream_xchacha20poly1305_KEYBYTES];
 
@@ -71,9 +71,9 @@ int decrypt_file(const std::string &encrypted_file,
 
   get_key_and_header(key, header, passwd, encrypted_file);
 
-  FILE *in_file, *out_file;
+  FILE *in_file;
   in_file = fopen(encrypted_file.c_str(), "rb");
-  out_file = fopen(decrypted_file.c_str(), "wb");
+  // out_file = fopen(decrypted_file.c_str(), "wb");
 
   if (crypto_secretstream_xchacha20poly1305_init_pull(&st, header, key) != 0) {
     goto ret_seq;
@@ -95,14 +95,14 @@ int decrypt_file(const std::string &encrypted_file,
         goto ret_seq; /* end of file reached before end of stream */
       }
     }
-    fwrite(buf_out, 1, (size_t)out_len, out_file);
+    // fwrite(buf_out, 1, (size_t)out_len, out_file);
+    decrypted_string.append(reinterpret_cast<const char *>(buf_out),
+                            sizeof buf_out);
 
   } while (!eof);
 
-  ret = 0;
 ret_seq:
   fclose(in_file);
-  fclose(out_file);
 
-  return ret;
+  return decrypted_string;
 }

@@ -14,7 +14,7 @@ void get_key(unsigned char key[crypto_secretstream_xchacha20poly1305_KEYBYTES],
 void get_salt_and_header(unsigned char *salt, unsigned char *header,
                          std::string &source_file);
 
-void set_salt(std::string &source_dir, std::string &temp_dir);
+void set_salt(std::string &encrypt_dir);
 
 int encrypt_file(
     std::string &target_file, std::string &source_file,

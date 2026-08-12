@@ -30,35 +30,18 @@ void get_salt_and_header(unsigned char *salt, unsigned char *header,
   }
 }
 
-void set_salt(std::string &source_dir, std::string &temp_dir) {
-  printf("In set_salt \n");
+void set_salt(std::string &encrypt_dir) {
   unsigned char salt[crypto_pwhash_SALTBYTES];
   randombytes_buf(salt, sizeof salt); /* set the salt */
-  printf("salt made... \n");
 
-  /* copy contents of the source file into a new temporary file with the salt at
-   * its head */
-  FILE *temp_f, *source_f;
-  temp_f = fopen(temp_dir.c_str(), "wb");
-  source_f = fopen(source_dir.c_str(), "rb");
-  printf("files opened... \n");
-  fwrite(salt, 1, sizeof salt, temp_f);
+  /* To be called only when creating/resetting the encryption file. Writes the
+   * salt at the top of the encryptinon file.*/
+  FILE *encrypt_f;
+  encrypt_f = fopen(encrypt_dir.c_str(), "wb");
 
-  int eof = feof(source_f);
-  int rlen;
+  fwrite(salt, 1, sizeof salt, encrypt_f);
 
-  unsigned char buf[CHUNK_SIZE];
-
-  do {
-    rlen = fread(buf, 1, sizeof buf, source_f);
-    eof = feof(source_f);
-
-    fwrite(buf, 1, sizeof buf, temp_f);
-
-  } while (!eof);
-
-  fclose(temp_f);
-  fclose(source_f);
+  fclose(encrypt_f);
 }
 
 void get_salt(unsigned char *salt, std::string &source_file) {
